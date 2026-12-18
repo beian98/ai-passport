@@ -15,6 +15,19 @@
 - 添加字库前评估 Flash 与内部 RAM 影响；ESP32-C3 无 PSRAM。
 - 不提交许可不允许分发的字库。
 
+| 文件 | 内容 | 来源与生成方式 |
+| --- | --- | --- |
+| `fonts/news_font_16.c` + `.bin` | 16 px 常规体，4 bpp，7546 个码位（ASCII、GB2312 全部字符、`▲▼↑↓→←·•…—–‘’“”€℃％` 与 U+3000），位图 888 KiB | 由 Noto Sans CJK SC Regular（SIL Open Font License 1.1）经 `python3 tools/news/gen_fonts.py --regular <NotoSansCJKsc-Regular.otf> --bold <NotoSansCJKsc-Bold.otf>` 栅格化（Pillow/FreeType，未使用 `lv_font_conv`）；脚本把写出的每个字形按 LVGL 规则解码回来逐像素比对。源 OTF 不入库。 |
+| `fonts/news_font_24b.c` + `.bin` | 24 px 粗体，码位相同，位图 1971 KiB（需要 `CONFIG_LV_FONT_FMT_TXT_LARGE`） | 同一命令，Noto Sans CJK SC Bold（OFL 1.1）。 |
+| `fonts/news_charset.txt` | 实际覆盖的字符集 | 由同一命令写出；`tools/news/news_pack.py` 会拒绝超出此集合的每日新闻文本。 |
+
+`.bin` 位图通过 `main/CMakeLists.txt` 的 `EMBED_FILES` 链接，字形数据留在 Flash，不占 RAM。
+
+## 新闻卡（news）
+
+- `news/builtin_news.json`：20 条内置新闻卡（AI 对 2026-12-01 至 12-16 新闻的摘要与分析，附核对过的来源链接）。
+- `news/builtin_news.pack`：同一内容的二进制包，含 240 × 112 RGB565 配图，由 `python3 tools/news/news_pack.py build assets/news/builtin_news.json -o assets/news/builtin_news.pack` 生成（结果确定）。配图是 `tools/news/news_art.py` 绘制的原创扁平插画，未使用第三方图片。
+
 ## 图片（images）
 
 可复用的源图与生成的显示资产放在 `images/`。

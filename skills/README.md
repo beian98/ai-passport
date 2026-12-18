@@ -23,6 +23,7 @@ Each skill must contain at least `SKILL.md` with YAML frontmatter defining `name
 | [issue-suggestions](issue-suggestions/SKILL.md) | After a release, collect the releasing developer's own improvement points and file them as feature request issues against the upstream project. |
 | [experience-pr](experience-pr/SKILL.md) | After a release, collect reusable development experience and submit it as a documentation pull request. |
 | [plays-archive](plays-archive/SKILL.md) | After a release, archive the published application under the repository-relative `docs/reference/<username>/<app-name>/` with an AI-generated bilingual summary; record cover metadata only, without committing the image. |
+| [passport-news-daily](passport-news-daily/SKILL.md) | News-card firmware only: ask preferences, research and summarize today's news, build a validated pack, and after approval write it to the device over USB-C. |
 
 ## Required preparation, handled by the AI
 

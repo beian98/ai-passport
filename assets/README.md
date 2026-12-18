@@ -17,6 +17,19 @@ Store reusable font files and generated font sources in `fonts/`.
 - Check Flash and internal-RAM impact before adding a font; the ESP32-C3 has no PSRAM.
 - Do not commit fonts whose license does not permit redistribution.
 
+| Files | Content | Source and generation |
+| --- | --- | --- |
+| `fonts/news_font_16.c` + `.bin` | 16 px regular, 4 bpp, 7,546 code points (ASCII, all of GB2312, `▲▼↑↓→←·•…—–‘’“”€℃％` and U+3000); bitmaps 888 KiB | Rasterized from Noto Sans CJK SC Regular (SIL Open Font License 1.1) by `python3 tools/news/gen_fonts.py --regular <NotoSansCJKsc-Regular.otf> --bold <NotoSansCJKsc-Bold.otf>` (Pillow/FreeType, not `lv_font_conv`); the script decodes every written glyph back and compares it pixel by pixel. The source OTF files are not committed. |
+| `fonts/news_font_24b.c` + `.bin` | 24 px bold, same code points; bitmaps 1,971 KiB (needs `CONFIG_LV_FONT_FMT_TXT_LARGE`) | Same command, Noto Sans CJK SC Bold (OFL 1.1). |
+| `fonts/news_charset.txt` | The exact covered set | Written by the same command; `tools/news/news_pack.py` rejects daily news text outside it. |
+
+The `.bin` bitmaps are linked through `EMBED_FILES` in `main/CMakeLists.txt`; glyph data stays in Flash and uses no RAM.
+
+## News cards (news)
+
+- `news/builtin_news.json`: the 20 built-in news cards (AI-written summaries and analysis of news from 2026-12-01 to 12-16, with the source URLs that were checked).
+- `news/builtin_news.pack`: the same content as a binary pack with 240 × 112 RGB565 pictures, built by `python3 tools/news/news_pack.py build assets/news/builtin_news.json -o assets/news/builtin_news.pack` (deterministic). The pictures are original flat illustrations drawn by `tools/news/news_art.py`; no third-party images are used.
+
 ## Images
 
 Store reusable source images and generated display assets in `images/`.
