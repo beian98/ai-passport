@@ -1,0 +1,11 @@
+[Unit]
+Description=Make today's poster-news pack with claude -p
+OnSuccess=passport-news-sync.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh %h/passport-news/app/tools/news/autosync/gen.sh
+StandardOutput=append:%h/passport-news/logs/gen.log
+StandardError=append:%h/passport-news/logs/gen.log
+TimeoutStartSec=90min
+Nice=10

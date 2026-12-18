@@ -36,6 +36,22 @@
 `tools/news/news_pack.py push` 通过 USB-C 写入。写入只改 `news` 分区，不动应用与 NVS；板子随后自动重启。
 数据包损坏或为空时自动退回内置 20 条，启动页会注明。
 
+### 在 Linux 主机上自动同步（可选）
+
+[`tools/news/autosync`](tools/news/autosync) 让一台常开的 Linux 主机（systemd 用户服务、已登录的 Claude Code、
+`esptool`）接手每日更新：
+
+- `passport-news-gen.timer` 每天 07:30 运行 `gen.sh`：`claude -p` 按偏好检索并写 JSON（只能写 `build/news`，
+  不碰设备），脚本自己 `build` 校验后生成当天的包。
+- 板子插入时，它的 `/dev/serial/by-id/...` 设备单元拉起 `passport-news-sync.service`；新包生成后也会拉起一次。
+  `sync.py` 只处理 `~/.config/passport-news/boards` 里登记的 USB 序列号，先用一次 `verify_flash` 核对
+  分区表（`~/.config/passport-news/partition-table.bin`）和 `news` 分区：已是最新就跳过，否则写入。
+  每次核对和写入都会让板子重启一下；当天的包还没生成时会顺带启动生成。
+- 安装：把应用放在 `~/passport-news/app`，单元文件复制到 `~/.config/systemd/user/`，在板子设备单元的
+  `.wants` 目录里链接 `passport-news-sync.service`，再启用定时器。日志在 `~/passport-news/logs/`。
+  用户服务要能打开串口：账号加入 `dialout` 后需重启（开了 linger 的用户管理器不会自己拿到新组），
+  或用 udev 规则把这块板子的串口 `OWNER` 设为该账号。
+
 ## 构建与刷写
 
 需要 ESP-IDF 5.5.3（见 [环境准备](docs/development/engineering/environment-setup.zh_CN.md)）。

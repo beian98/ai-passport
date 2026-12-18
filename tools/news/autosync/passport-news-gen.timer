@@ -1,0 +1,9 @@
+[Unit]
+Description=Make the poster-news pack every morning
+
+[Timer]
+OnCalendar=*-*-* 07:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

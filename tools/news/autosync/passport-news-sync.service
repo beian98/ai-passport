@@ -1,0 +1,12 @@
+# Wanted by the board's device unit (see README) and started after passport-news-gen.service.
+[Unit]
+Description=Write the newest news pack to a plugged-in poster-news board
+
+[Service]
+Type=oneshot
+# Let the board finish enumerating and ModemManager finish its probe.
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/python3 -u %h/passport-news/app/tools/news/autosync/sync.py
+StandardOutput=append:%h/passport-news/logs/sync.log
+StandardError=append:%h/passport-news/logs/sync.log
+TimeoutStartSec=5min

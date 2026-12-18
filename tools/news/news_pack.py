@@ -244,13 +244,17 @@ def esptool_cmd() -> list[str]:
              "or `pip install esptool`")
 
 
-def push(pack: Path, port: str | None, dry_run: bool) -> int:
-    data = pack.read_bytes()
-    offset, size = news_partition()
+def check_pack(data: bytes, size: int) -> None:
     if len(data) > size:
         sys.exit(f"pack is {len(data)} bytes; the news partition holds {size}")
     if data[:4] != b"NWP1" or zlib.crc32(data[12:]) != struct.unpack_from("<I", data, 8)[0]:
         sys.exit("not a valid news pack (rebuild it)")
+
+
+def push(pack: Path, port: str | None, dry_run: bool) -> int:
+    data = pack.read_bytes()
+    offset, size = news_partition()
+    check_pack(data, size)
     if not port:
         ports = sorted(glob.glob("/dev/cu.usbmodem*") + glob.glob("/dev/ttyACM*"))
         if len(ports) != 1:
